@@ -1,0 +1,29 @@
+# Maven
+target/
+*.jar
+*.war
+
+# Vaadin
+node_modules/
+package-lock.json
+package.json
+vite.generated.ts
+tsconfig.json
+types.d.ts
+src/main/frontend/generated/
+src/main/bundles/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
