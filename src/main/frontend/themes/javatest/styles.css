@@ -175,6 +175,27 @@ vaadin-button[theme~="primary"]:hover {
     padding: 36px 40px;
     border: 1px solid var(--jt-line);
 }
+.login-separator {
+    color: var(--jt-ink-faint);
+    font-size: 0.85rem;
+    margin: 14px 0;
+}
+.google-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--jt-line-strong);
+    background: var(--jt-paper);
+    color: var(--jt-ink);
+    text-decoration: none;
+    font-weight: 500;
+}
+.google-login-link:hover {
+    border-color: var(--jt-ink);
+}
 
 /* ── Code block (centerpiece of CODE_OUTPUT questions) ────── */
 .code-block {
@@ -747,3 +768,124 @@ vaadin-notification-card { font-family: var(--jt-font-body); }
     border: 2px solid var(--jt-bg);
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--jt-ink-muted); }
+
+/* ── Mobile and installable-app layout ─────────────────────────── */
+@media (max-width: 640px) {
+    html, body {
+        min-width: 320px;
+        overflow-x: hidden;
+    }
+
+    vaadin-app-layout::part(navbar) {
+        min-height: 56px;
+        padding-top: env(safe-area-inset-top);
+    }
+    .mobile-app-header {
+        gap: 6px;
+        padding: 0 8px;
+        min-width: 0;
+    }
+    .mobile-app-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 1rem !important;
+    }
+    .mobile-user-badge { display: none; }
+    .mobile-logout { margin: 0 !important; }
+
+    .login-view, .register-view {
+        box-sizing: border-box;
+        min-height: 100vh;
+        height: auto;
+        padding: 24px 16px;
+    }
+    .login-view h1, .register-view h1 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    .login-view vaadin-login-form,
+    .register-view vaadin-vertical-layout {
+        box-sizing: border-box;
+        width: min(100%, 420px);
+        max-width: 100%;
+        padding: 24px 20px;
+    }
+    .register-view vaadin-text-field,
+    .register-view vaadin-email-field,
+    .register-view vaadin-password-field {
+        width: 100% !important;
+    }
+
+    .dashboard-view,
+    .test-setup-view,
+    .test-taking-view,
+    .test-result-view,
+    .admin-list-view,
+    .admin-question-edit-view {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    .dashboard-view h2 { font-size: 1.7rem; }
+    .dashboard-view h3 { margin-top: 24px; }
+    .dashboard-view vaadin-flex-layout { width: 100%; }
+    .dashboard-view vaadin-flex-layout .stat-card {
+        box-sizing: border-box;
+        flex: 1 1 220px;
+        max-width: 100%;
+    }
+    .dashboard-view vaadin-grid {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .test-taking-view { padding-top: 20px; }
+    .test-taking-view .question-text { max-width: 100%; }
+    .option-button {
+        min-height: 56px !important;
+        padding: 14px 16px !important;
+        touch-action: manipulation;
+    }
+    .test-actions { gap: 8px; }
+    .test-actions vaadin-button { min-height: 48px; }
+    .code-block {
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+        font-size: 0.82rem;
+    }
+
+    .test-setup-view { padding-top: 24px; }
+    .test-setup-view .view-subtitle { line-height: 1.5; }
+    .setup-card { padding: 20px 16px; gap: 20px; }
+    .setup-card vaadin-integer-field { width: 100% !important; }
+    .setup-start { align-self: stretch; min-height: 48px; }
+
+    .test-result-view { padding-top: 24px; }
+    .result-summary { padding: 24px 20px; }
+    .result-summary .summary-score { font-size: 2.7rem; }
+    .summary-stats { justify-content: space-between; gap: 12px; }
+    .review-card { padding: 16px; }
+    .result-actions { flex-direction: column; }
+    .result-actions vaadin-button { width: 100%; min-height: 48px; }
+
+    .admin-list-view .filter-bar,
+    .admin-list-view .pager,
+    .editor-actions {
+        flex-wrap: wrap;
+    }
+    .admin-list-view .filter-bar > *,
+    .editor-actions > * {
+        max-width: 100%;
+    }
+    .admin-question-edit-view > vaadin-horizontal-layout {
+        flex-direction: column;
+        min-width: 0;
+    }
+    .admin-question-edit-view .editor-form,
+    .admin-question-edit-view .preview-pane {
+        box-sizing: border-box;
+        width: 100%;
+    }
+}

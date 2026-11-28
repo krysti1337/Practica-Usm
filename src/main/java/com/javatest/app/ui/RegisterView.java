@@ -64,9 +64,11 @@ public class RegisterView extends VerticalLayout {
             }
         });
 
+        VerticalLayout form = new VerticalLayout(email, displayName, pwd, confirm, submit);
+        form.setPadding(false);
+
         add(new H1("Create account"),
-            email, displayName, pwd, confirm,
-            submit,
+            form,
             new Anchor("login", "Already have an account? Sign in"));
     }
 }

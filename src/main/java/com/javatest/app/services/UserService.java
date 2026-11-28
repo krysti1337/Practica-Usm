@@ -8,7 +8,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -40,6 +42,25 @@ public class UserService {
                 .orElseThrow(() -> new IllegalStateException("ROLE_USER missing — DataInitializer not run?"));
         u.addRole(userRole);
         return users.save(u);
+    }
+
+    @Transactional
+    public User loginOrRegisterWithGoogle(String email, String displayName) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Google account did not provide an email");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        Optional<User> existing = users.findByEmailIgnoreCase(normalizedEmail);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        User user = new User(normalizedEmail, encoder.encode(UUID.randomUUID().toString()), displayName);
+        Role userRole = roles.findByName(Role.USER)
+                .orElseThrow(() -> new IllegalStateException("ROLE_USER missing — DataInitializer not run?"));
+        user.addRole(userRole);
+        return users.save(user);
     }
 
     @Transactional(readOnly = true)

@@ -7,6 +7,17 @@ Practice Java theory questions before client interviews. Categories: **Java Core
 
 ## Running
 
+### Mobile (installable PWA)
+The app can be installed from a mobile browser and opened in a standalone window.
+Run it on a server with HTTPS (required by browsers for installation), then:
+
+- **Android:** open the site in Chrome and choose **Install app** / **Add to Home screen**.
+- **iPhone/iPad:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+
+The mobile app uses the same server and account as the web app; an internet connection is
+required to sign in, take tests, and save results. The admin interface is also available on
+mobile, with a responsive layout.
+
 ### Dev (H2 in-memory, fastest)
 ```
 mvn spring-boot:run
@@ -27,6 +38,30 @@ Override DB creds with env vars: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB
 | `admin@local`   | `admin123` | `ROLE_USER`, `ROLE_ADMIN` |
 
 Change the admin password in `DataInitializer.seedAdmin()` before deploying.
+
+### Authentication and authorization
+The app supports email/password sign-in and role-based authorization (`ROLE_USER` and
+`ROLE_ADMIN`). Google sign-in is optional; configure an OAuth 2.0 Web application in Google
+Cloud Console and add this authorized redirect URI:
+
+```
+http://localhost:8080/login/oauth2/code/google
+```
+
+For production, also register `https://your-domain/login/oauth2/code/google`. Set the
+credentials before starting the app (PowerShell example):
+
+```powershell
+$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID = "your-client-id"
+$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET = "your-client-secret"
+$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE = "openid,profile,email"
+mvn spring-boot:run
+```
+
+When Google credentials are configured, a **Continue with Google** button appears on the login
+page. New Google users receive only `ROLE_USER`; existing roles are preserved. The Google email
+must be verified before an account is created or matched to an existing account. Never commit
+OAuth client secrets to the repository.
 
 ---
 

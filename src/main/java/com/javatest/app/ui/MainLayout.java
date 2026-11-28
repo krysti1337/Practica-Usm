@@ -45,14 +45,18 @@ public class MainLayout extends AppLayout {
     private HorizontalLayout buildHeader() {
         H2 title = new H2("Java Interview Trainer");
         title.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.Margin.NONE);
+        title.addClassName("mobile-app-title");
 
         Span userBadge = new Span(SecurityUtils.currentUserEmail().orElse("guest"));
         userBadge.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.Margin.End.MEDIUM);
+        userBadge.addClassName("mobile-user-badge");
 
         Button logout = new Button("Logout", e -> authContext.logout());
         logout.addClassNames(LumoUtility.Margin.End.MEDIUM);
+        logout.addClassName("mobile-logout");
 
         HorizontalLayout bar = new HorizontalLayout(new DrawerToggle(), title);
+        bar.addClassName("mobile-app-header");
         bar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         bar.setWidthFull();
         bar.expand(title);

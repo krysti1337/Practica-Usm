@@ -54,6 +54,7 @@ public class AdminQuestionEditView extends VerticalLayout implements HasUrlParam
 
     public AdminQuestionEditView(QuestionService service) {
         this.service = service;
+        addClassName("admin-question-edit-view");
         setSizeFull();
         setPadding(true);
 

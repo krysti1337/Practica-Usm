@@ -2,6 +2,7 @@ package com.javatest.app.ui;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.login.LoginForm;
 import com.vaadin.flow.component.login.LoginI18n;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -10,6 +11,7 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import org.springframework.core.env.Environment;
 
 /**
  * Vaadin's {@code LoginForm} component renders an accessible email+password form and
@@ -23,7 +25,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
     private final LoginForm login = new LoginForm();
 
-    public LoginView() {
+    public LoginView(Environment environment) {
         addClassName("login-view");
         setSizeFull();
         setAlignItems(Alignment.CENTER);
@@ -38,9 +40,24 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         i18n.getForm().setUsername("Email");
         login.setI18n(i18n);
 
-        add(new H1("Java Interview Trainer"),
-            login,
-            new Anchor("register", "Create an account"));
+        add(new H1("Java Interview Trainer"), login);
+        if (hasGoogleCredentials(environment)) {
+            Span separator = new Span("or");
+            separator.addClassName("login-separator");
+            Anchor googleLogin = new Anchor("/oauth2/authorization/google", "Continue with Google");
+            googleLogin.addClassName("google-login-link");
+            add(separator, googleLogin);
+        }
+        add(new Anchor("register", "Create an account"));
+    }
+
+    private static boolean hasGoogleCredentials(Environment environment) {
+        String clientId = environment.getProperty(
+                "spring.security.oauth2.client.registration.google.client-id");
+        String clientSecret = environment.getProperty(
+                "spring.security.oauth2.client.registration.google.client-secret");
+        return clientId != null && !clientId.isBlank()
+                && clientSecret != null && !clientSecret.isBlank();
     }
 
     @Override

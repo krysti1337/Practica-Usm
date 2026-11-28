@@ -24,9 +24,11 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 public class SecurityConfig extends VaadinWebSecurity {
 
     private final Environment environment;
+    private final GoogleOAuth2UserService googleOAuth2UserService;
 
-    public SecurityConfig(Environment environment) {
+    public SecurityConfig(Environment environment, GoogleOAuth2UserService googleOAuth2UserService) {
         this.environment = environment;
+        this.googleOAuth2UserService = googleOAuth2UserService;
     }
 
     @Override
@@ -51,6 +53,23 @@ public class SecurityConfig extends VaadinWebSecurity {
 
         super.configure(http);
         setLoginView(http, LoginView.class);
+        if (googleOAuthConfigured()) {
+            http.oauth2Login(oauth -> oauth
+                    .loginPage("/login")
+                    .defaultSuccessUrl("/", true)
+                    .userInfoEndpoint(userInfo -> userInfo
+                            .userService(googleOAuth2UserService)
+                            .oidcUserService(googleOAuth2UserService::loadOidcUser)));
+        }
+    }
+
+    private boolean googleOAuthConfigured() {
+        return hasText(environment.getProperty("spring.security.oauth2.client.registration.google.client-id"))
+                && hasText(environment.getProperty("spring.security.oauth2.client.registration.google.client-secret"));
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     /**
