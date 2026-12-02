@@ -45,7 +45,7 @@ public class UserService {
     }
 
     @Transactional
-    public User loginOrRegisterWithGoogle(String email, String displayName) {
+    public User loginOrRegisterWithOAuth2(String email, String displayName) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Google account did not provide an email");
         }

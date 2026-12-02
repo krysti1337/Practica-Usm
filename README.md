@@ -41,27 +41,36 @@ Change the admin password in `DataInitializer.seedAdmin()` before deploying.
 
 ### Authentication and authorization
 The app supports email/password sign-in and role-based authorization (`ROLE_USER` and
-`ROLE_ADMIN`). Google sign-in is optional; configure an OAuth 2.0 Web application in Google
-Cloud Console and add this authorized redirect URI:
+`ROLE_ADMIN`). Google and GitHub sign-in are optional. **GitHub OAuth Apps are free and do not
+require a paid trial or billing details.** To enable GitHub sign-in:
 
-```
-http://localhost:8080/login/oauth2/code/google
-```
+1. In GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Set the homepage URL to `http://localhost:8080` and the callback URL to
+   `http://localhost:8080/login/oauth2/code/github`.
+3. Create the app and copy its Client ID and generate a Client secret.
+4. Set the credentials and email scope before starting the app (PowerShell):
 
-For production, also register `https://your-domain/login/oauth2/code/google`. Set the
-credentials before starting the app (PowerShell example):
+   ```powershell
+   $env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID = "your-client-id"
+   $env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_SECRET = "your-client-secret"
+   $env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_SCOPE = "read:user,user:email"
+   mvn spring-boot:run
+   ```
 
-```powershell
-$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID = "your-client-id"
-$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET = "your-client-secret"
-$env:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE = "openid,profile,email"
-mvn spring-boot:run
-```
+GitHub sign-in requires a verified email on the GitHub account. The app requests the `user:email`
+scope to retrieve it securely, including when the address is private. New OAuth users receive only
+`ROLE_USER`; existing roles are preserved.
 
-When Google credentials are configured, a **Continue with Google** button appears on the login
-page. New Google users receive only `ROLE_USER`; existing roles are preserved. The Google email
-must be verified before an account is created or matched to an existing account. Never commit
-OAuth client secrets to the repository.
+Google remains optional. To enable it, create a Web application OAuth client in Google Cloud
+Console and register `http://localhost:8080/login/oauth2/code/google` as an authorized redirect
+URI. Set `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID`,
+`SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET`, and
+`SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE=openid,profile,email`.
+
+For IntelliJ, add the corresponding provider environment variables under **Run → Edit
+Configurations → Application → Environment variables**, then restart the app. For production,
+use the deployed HTTPS callback URL instead of localhost; create separate OAuth apps for local and
+production environments if both callback URLs are needed. Never commit OAuth client secrets.
 
 ---
 

@@ -193,6 +193,15 @@ vaadin-button[theme~="primary"]:hover {
     text-decoration: none;
     font-weight: 500;
 }
+.google-login-link[disabled] {
+    opacity: 0.6;
+}
+.google-login-hint {
+    max-width: 320px;
+    color: var(--jt-ink-muted);
+    font-size: 0.82rem;
+    text-align: center;
+}
 .google-login-link:hover {
     border-color: var(--jt-ink);
 }

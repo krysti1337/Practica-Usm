@@ -2,12 +2,9 @@ package com.javatest.app.security;
 
 import com.javatest.app.ui.LoginView;
 import com.vaadin.flow.spring.security.VaadinWebSecurity;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
@@ -24,11 +21,11 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 public class SecurityConfig extends VaadinWebSecurity {
 
     private final Environment environment;
-    private final GoogleOAuth2UserService googleOAuth2UserService;
+    private final OAuth2LoginUserService oauth2LoginUserService;
 
-    public SecurityConfig(Environment environment, GoogleOAuth2UserService googleOAuth2UserService) {
+    public SecurityConfig(Environment environment, OAuth2LoginUserService oauth2LoginUserService) {
         this.environment = environment;
-        this.googleOAuth2UserService = googleOAuth2UserService;
+        this.oauth2LoginUserService = oauth2LoginUserService;
     }
 
     @Override
@@ -53,19 +50,20 @@ public class SecurityConfig extends VaadinWebSecurity {
 
         super.configure(http);
         setLoginView(http, LoginView.class);
-        if (googleOAuthConfigured()) {
+        if (oauth2ProviderConfigured("google") || oauth2ProviderConfigured("github")) {
             http.oauth2Login(oauth -> oauth
                     .loginPage("/login")
                     .defaultSuccessUrl("/", true)
                     .userInfoEndpoint(userInfo -> userInfo
-                            .userService(googleOAuth2UserService)
-                            .oidcUserService(googleOAuth2UserService::loadOidcUser)));
+                            .userService(oauth2LoginUserService)
+                            .oidcUserService(oauth2LoginUserService::loadOidcUser)));
         }
     }
 
-    private boolean googleOAuthConfigured() {
-        return hasText(environment.getProperty("spring.security.oauth2.client.registration.google.client-id"))
-                && hasText(environment.getProperty("spring.security.oauth2.client.registration.google.client-secret"));
+    private boolean oauth2ProviderConfigured(String provider) {
+        String prefix = "spring.security.oauth2.client.registration." + provider + ".";
+        return hasText(environment.getProperty(prefix + "client-id"))
+                && hasText(environment.getProperty(prefix + "client-secret"));
     }
 
     private static boolean hasText(String value) {
@@ -89,8 +87,4 @@ public class SecurityConfig extends VaadinWebSecurity {
             "base-uri 'self'",
             "frame-ancestors 'self'");
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 }

@@ -1,5 +1,6 @@
 package com.javatest.app.ui;
 
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
@@ -41,23 +42,33 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         login.setI18n(i18n);
 
         add(new H1("Java Interview Trainer"), login);
-        if (hasGoogleCredentials(environment)) {
-            Span separator = new Span("or");
-            separator.addClassName("login-separator");
-            Anchor googleLogin = new Anchor("/oauth2/authorization/google", "Continue with Google");
-            googleLogin.addClassName("google-login-link");
-            add(separator, googleLogin);
-        }
+        Span separator = new Span("or");
+        separator.addClassName("login-separator");
+        add(separator);
+        addProviderLogin(environment, "google", "Continue with Google", "Google");
+        addProviderLogin(environment, "github", "Continue with GitHub", "GitHub");
         add(new Anchor("register", "Create an account"));
     }
 
-    private static boolean hasGoogleCredentials(Environment environment) {
+    private void addProviderLogin(Environment environment, String provider, String label, String name) {
         String clientId = environment.getProperty(
-                "spring.security.oauth2.client.registration.google.client-id");
+                "spring.security.oauth2.client.registration." + provider + ".client-id");
         String clientSecret = environment.getProperty(
-                "spring.security.oauth2.client.registration.google.client-secret");
-        return clientId != null && !clientId.isBlank()
-                && clientSecret != null && !clientSecret.isBlank();
+                "spring.security.oauth2.client.registration." + provider + ".client-secret");
+        if (clientId != null && !clientId.isBlank() && clientSecret != null && !clientSecret.isBlank()) {
+            Anchor loginLink = new Anchor("/oauth2/authorization/" + provider, label);
+            loginLink.setRouterIgnore(true);
+            loginLink.addClassName("google-login-link");
+            add(loginLink);
+            return;
+        }
+
+        Button disabledLogin = new Button(label);
+        disabledLogin.addClassName("google-login-link");
+        disabledLogin.setEnabled(false);
+        Span setupHint = new Span(name + " sign-in is not configured. Set its OAuth client ID and secret.");
+        setupHint.addClassName("google-login-hint");
+        add(disabledLogin, setupHint);
     }
 
     @Override
